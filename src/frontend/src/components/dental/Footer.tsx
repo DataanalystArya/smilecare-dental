@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Phone } from "lucide-react";
+import { type Variants, motion } from "motion/react";
 
 const currentYear = new Date().getFullYear();
 
@@ -11,45 +12,57 @@ const footerLinks = [
   { label: "Contact", to: "/contact" },
 ];
 
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+      delayChildren: 0.2,
+    },
+  },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 1.2,
+      ease: [0.25, 0.46, 0.45, 0.94],
+    },
+  },
+};
+
 export default function Footer() {
   return (
-    <footer
-      className="relative text-white footer-pattern"
-      style={{
-        background:
-          "linear-gradient(135deg, oklch(0.33 0.07 194) 0%, oklch(0.40 0.07 194) 100%)",
-      }}
-    >
-      {/* Wave top edge */}
-      <div
-        className="absolute top-0 left-0 right-0 overflow-hidden leading-none"
-        style={{ transform: "translateY(-98%)" }}
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1440 56"
-          preserveAspectRatio="none"
-          className="block w-full h-14"
-          aria-hidden="true"
-        >
-          <path
-            d="M0,0 L0,28 Q360,56 720,28 Q1080,0 1440,28 L1440,0 Z"
-            fill="oklch(0.33 0.07 194)"
-          />
-        </svg>
+    <footer style={{ background: "#f5f5f7" }}>
+      {/* Divider */}
+      <div className="max-w-6xl mx-auto px-6">
+        <div style={{ borderTop: "1px solid rgba(0,0,0,0.06)" }} />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
-          {/* Brand + tagline + CTA */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center">
+      <div className="max-w-6xl mx-auto px-6 pt-12 pb-8">
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10"
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+        >
+          {/* Brand */}
+          <motion.div className="flex flex-col gap-4" variants={itemVariants}>
+            <div className="flex items-center gap-2.5">
+              <div
+                className="w-8 h-8 rounded-xl flex items-center justify-center"
+                style={{ background: "#0071e3" }}
+              >
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
-                  className="w-5 h-5"
+                  className="w-4 h-4"
                   role="img"
                   aria-label="SmileCare tooth logo"
                 >
@@ -59,40 +72,45 @@ export default function Footer() {
                   />
                 </svg>
               </div>
-              <div>
-                <div className="font-display font-bold text-lg leading-none">
-                  SmileCare
-                </div>
-                <div className="text-xs text-white/60 tracking-wider uppercase">
-                  Dental
-                </div>
-              </div>
+              <span
+                className="font-semibold text-lg tracking-tight"
+                style={{ color: "#1d1d1f" }}
+              >
+                SmileCare
+              </span>
             </div>
-            <p className="text-white/70 text-sm leading-relaxed max-w-xs">
+            <p
+              className="text-sm leading-relaxed max-w-xs"
+              style={{ color: "#86868b" }}
+            >
               Compassionate, expert dental care for the whole family — because
               every smile deserves to shine.
             </p>
             <a
               href="tel:+15551234567"
-              className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-sm font-semibold px-4 py-2.5 rounded-full transition-colors w-fit"
+              className="apple-btn apple-btn-secondary text-sm w-fit px-4 py-2"
               data-ocid="footer.call_now.button"
             >
-              <Phone size={14} />
+              <Phone size={14} className="mr-2" />
               Call Us Now
             </a>
-          </div>
+          </motion.div>
 
           {/* Navigation */}
-          <div>
-            <h4 className="font-semibold text-white/90 mb-4 uppercase text-xs tracking-wider">
+          <motion.div variants={itemVariants}>
+            <h4
+              className="font-semibold text-xs uppercase tracking-wider mb-4"
+              style={{ color: "#1d1d1f" }}
+            >
               Quick Links
             </h4>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2.5">
               {footerLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="text-white/65 text-sm hover:text-white transition-colors"
+                    className="text-sm transition-colors"
+                    style={{ color: "#86868b" }}
                     data-ocid={`footer.${link.label.toLowerCase().replace(/ /g, "_")}.link`}
                   >
                     {link.label}
@@ -100,40 +118,52 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </motion.div>
 
           {/* Contact info */}
-          <div>
-            <h4 className="font-semibold text-white/90 mb-4 uppercase text-xs tracking-wider">
+          <motion.div variants={itemVariants}>
+            <h4
+              className="font-semibold text-xs uppercase tracking-wider mb-4"
+              style={{ color: "#1d1d1f" }}
+            >
               Get In Touch
             </h4>
             <div className="flex flex-col gap-3">
-              <div className="text-white/65 text-sm">
+              <div className="text-sm" style={{ color: "#86868b" }}>
                 123 Main St, Springfield, IL 62701
               </div>
               <a
                 href="tel:+15551234567"
-                className="text-white/65 text-sm hover:text-white transition-colors"
+                className="text-sm transition-colors hover:text-blue-600"
+                style={{ color: "#86868b" }}
                 data-ocid="footer.phone.link"
               >
                 (555) 123-4567
               </a>
               <a
                 href="mailto:hello@smilecare.dental"
-                className="text-white/65 text-sm hover:text-white transition-colors"
+                className="text-sm transition-colors hover:text-blue-600"
+                style={{ color: "#86868b" }}
                 data-ocid="footer.email.link"
               >
                 hello@smilecare.dental
               </a>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        <div className="border-t border-white/15 pt-6 flex items-center justify-center">
-          <p className="text-white/50 text-xs">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1, delay: 1 }}
+          className="pt-6 flex items-center justify-center"
+          style={{ borderTop: "1px solid rgba(0,0,0,0.06)" }}
+        >
+          <p className="text-xs" style={{ color: "#86868b" }}>
             &copy; {currentYear} SmileCare Dental. All rights reserved.
           </p>
-        </div>
+        </motion.div>
       </div>
     </footer>
   );

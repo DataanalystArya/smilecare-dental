@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+dist/
+.env
+.env.local
+.env.*.local
+*.log
+.vscode/
+.idea/
+env.json
+canister.yaml
+node_modules
+pnpm-lock.yaml
+package-lock.json

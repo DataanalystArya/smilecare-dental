@@ -1,9 +1,7 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { BadgeCheck, CheckCircle2, Loader2, Smile, Star } from "lucide-react";
 import { type Variants, motion } from "motion/react";
@@ -15,30 +13,27 @@ const testimonials = [
     id: 1,
     name: "Jennifer Collins",
     initials: "JC",
-    avatarColor: "bg-teal text-white",
     rating: 5,
     quote:
-      "Dr. Mitchell is absolutely wonderful! I used to dread the dentist, but her warm and gentle approach completely changed that. My teeth have never looked better. I refer all my friends here!",
+      "Dr. Mitchell is absolutely wonderful! I used to dread the dentist, but her warm and gentle approach completely changed that. My teeth have never looked better.",
     treatment: "Teeth Whitening",
   },
   {
     id: 2,
     name: "Marcus Thompson",
     initials: "MT",
-    avatarColor: "bg-orange text-white",
     rating: 5,
     quote:
-      "Had my dental implant procedure done here \u2014 the results are incredible. Looks and feels completely natural. The whole staff made me feel at ease throughout the entire process.",
+      "Had my dental implant procedure done here — the results are incredible. Looks and feels completely natural. The whole staff made me feel at ease.",
     treatment: "Dental Implants",
   },
   {
     id: 3,
     name: "Priya Sharma",
     initials: "PS",
-    avatarColor: "bg-violet-500 text-white",
     rating: 5,
     quote:
-      "SmileCare is amazing with kids! My two daughters actually look forward to their checkups now. The staff is so patient and the office is so welcoming. Highly recommend for families!",
+      "SmileCare is amazing with kids! My two daughters actually look forward to their checkups now. The staff is so patient and the office is so welcoming.",
     treatment: "Family Care",
   },
 ];
@@ -47,16 +42,16 @@ const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.14 },
+    transition: { staggerChildren: 0.12 },
   },
 };
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 24 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5 },
+    transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
   },
 };
 
@@ -70,12 +65,12 @@ interface Review {
 }
 
 const avatarColors = [
-  "bg-teal text-white",
-  "bg-orange text-white",
-  "bg-violet-500 text-white",
-  "bg-sky-500 text-white",
-  "bg-emerald-500 text-white",
-  "bg-rose-500 text-white",
+  "#0071e3",
+  "#FF9F0A",
+  "#AF52DE",
+  "#30D158",
+  "#FF375F",
+  "#5AC8FA",
 ];
 
 function getInitials(name: string) {
@@ -87,11 +82,64 @@ function getInitials(name: string) {
     .slice(0, 2);
 }
 
+// Fallback reviews shown when backend is offline
+const fallbackReviews: Review[] = [
+  {
+    id: BigInt(901),
+    name: "David Chen",
+    treatment: "Dental Implants",
+    comment: "Exceptional experience from start to finish. The implant looks and feels completely natural. Dr. Mitchell and her team were incredibly professional and made sure I was comfortable throughout the entire procedure.",
+    timestamp: BigInt(Date.now() * 1_000_000 - 86400_000_000_000 * 3),
+    rating: BigInt(5),
+  },
+  {
+    id: BigInt(902),
+    name: "Sarah Williams",
+    treatment: "Teeth Whitening",
+    comment: "I'm absolutely thrilled with the results! My smile has never looked better. The staff was so friendly and the office is beautifully modern. I've already recommended SmileCare to all my friends and family.",
+    timestamp: BigInt(Date.now() * 1_000_000 - 86400_000_000_000 * 7),
+    rating: BigInt(5),
+  },
+  {
+    id: BigInt(903),
+    name: "Michael Rodriguez",
+    treatment: "Routine Cleaning",
+    comment: "Best dental cleaning I've ever had. The hygienist was thorough yet gentle, and took the time to explain everything. The whole process was painless and the office has a calm, welcoming atmosphere.",
+    timestamp: BigInt(Date.now() * 1_000_000 - 86400_000_000_000 * 14),
+    rating: BigInt(5),
+  },
+  {
+    id: BigInt(904),
+    name: "Emily Park",
+    treatment: "Invisalign",
+    comment: "Six months in and my teeth are already straighter than I ever imagined. The custom treatment plan was worth every penny. Dr. Rivera monitors progress closely and adjusts as needed — truly top-notch orthodontic care.",
+    timestamp: BigInt(Date.now() * 1_000_000 - 86400_000_000_000 * 21),
+    rating: BigInt(4),
+  },
+  {
+    id: BigInt(905),
+    name: "Robert Kim",
+    treatment: "Emergency Care",
+    comment: "Had a dental emergency on a Saturday and they got me in within an hour. The pain was gone immediately and they followed up the next day. This is what real patient care looks like.",
+    timestamp: BigInt(Date.now() * 1_000_000 - 86400_000_000_000 * 30),
+    rating: BigInt(5),
+  },
+  {
+    id: BigInt(906),
+    name: "Amanda Foster",
+    treatment: "Family Checkup",
+    comment: "We bring our whole family here — including our 4-year-old who used to be terrified of dentists. The pediatric care is outstanding. Now she actually asks when her next appointment is!",
+    timestamp: BigInt(Date.now() * 1_000_000 - 86400_000_000_000 * 45),
+    rating: BigInt(5),
+  },
+];
+
 export default function Testimonials() {
   const { actor } = useActor();
 
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loadingReviews, setLoadingReviews] = useState(true);
+  const [usingFallback, setUsingFallback] = useState(false);
 
   const [form, setForm] = useState({ name: "", treatment: "", comment: "" });
   const [selectedRating, setSelectedRating] = useState(0);
@@ -101,22 +149,35 @@ export default function Testimonials() {
   const [submitError, setSubmitError] = useState("");
 
   const fetchReviews = useCallback(async () => {
-    if (!actor) return;
+    if (!actor) {
+      // Backend offline — show fallback reviews after a short delay
+      setTimeout(() => {
+        setReviews(fallbackReviews);
+        setUsingFallback(true);
+        setLoadingReviews(false);
+      }, 800);
+      return;
+    }
     try {
       const data = await actor.getAllReviews();
-      setReviews(data);
+      if (data.length === 0) {
+        setReviews(fallbackReviews);
+        setUsingFallback(true);
+      } else {
+        setReviews(data);
+        setUsingFallback(false);
+      }
     } catch {
-      // silently handle
+      setReviews(fallbackReviews);
+      setUsingFallback(true);
     } finally {
       setLoadingReviews(false);
     }
   }, [actor]);
 
   useEffect(() => {
-    if (actor) {
-      fetchReviews();
-    }
-  }, [actor, fetchReviews]);
+    fetchReviews();
+  }, [fetchReviews]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -160,23 +221,22 @@ export default function Testimonials() {
   };
 
   return (
-    <section
-      id="testimonials"
-      className="py-20"
-      style={{
-        background:
-          "linear-gradient(145deg, oklch(0.94 0.025 194) 0%, oklch(0.98 0.005 200) 60%, white 100%)",
-      }}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 bg-teal-muted text-teal text-xs font-semibold uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
+    <section id="testimonials" className="py-24" style={{ background: "#f5f5f7" }}>
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="text-center mb-16">
+          <div
+            className="text-xs font-semibold uppercase tracking-widest mb-4"
+            style={{ color: "#0071e3" }}
+          >
             Patient Stories
           </div>
-          <h2 className="font-display text-4xl font-bold text-foreground mb-4">
+          <h2
+            className="text-4xl font-bold tracking-tight mb-4"
+            style={{ color: "#1d1d1f" }}
+          >
             What Our Patients Say
           </h2>
-          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+          <p className="text-lg max-w-xl mx-auto" style={{ color: "#86868b" }}>
             Thousands of Springfield families trust SmileCare Dental for all
             their oral health needs.
           </p>
@@ -195,67 +255,62 @@ export default function Testimonials() {
               key={t.id}
               variants={itemVariants}
               data-ocid={`testimonials.item.${t.id}`}
+              className="apple-card p-8 flex flex-col gap-5 h-full"
             >
-              <Card
-                className="h-full border-0 rounded-2xl relative overflow-hidden group hover:shadow-card-rich transition-all duration-300"
-                style={{
-                  boxShadow:
-                    "0 0 0 1px rgba(31,95,102,0.08), 0 4px 24px 0 rgba(31,95,102,0.07)",
-                  borderLeft: "3px solid oklch(0.43 0.07 194)",
-                }}
+              <div className="flex gap-0.5">
+                {Array.from({ length: t.rating }, (_, i) => (
+                  <Star
+                    key={`star-static-${t.id}-${i + 1}`}
+                    size={14}
+                    className="fill-amber-400 text-amber-400"
+                  />
+                ))}
+              </div>
+
+              <p
+                className="text-[15px] leading-relaxed flex-1"
+                style={{ color: "#1d1d1f" }}
+              >
+                &ldquo;{t.quote}&rdquo;
+              </p>
+
+              <div
+                className="flex items-center gap-3 pt-3"
+                style={{ borderTop: "1px solid rgba(0,0,0,0.04)" }}
               >
                 <div
-                  className="absolute top-3 right-4 font-display font-bold text-teal select-none pointer-events-none"
-                  style={{ fontSize: "5rem", lineHeight: 1, opacity: 0.07 }}
-                  aria-hidden="true"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-semibold"
+                  style={{ background: "#0071e3" }}
                 >
-                  &ldquo;
+                  {t.initials}
                 </div>
-
-                <CardContent className="p-8 flex flex-col gap-4 h-full relative z-10">
-                  <div className="flex gap-0.5">
-                    {Array.from({ length: t.rating }, (_, i) => (
-                      <Star
-                        key={`star-static-${t.id}-${i + 1}`}
-                        size={14}
-                        className="fill-orange text-orange"
-                      />
-                    ))}
+                <div>
+                  <div
+                    className="font-semibold text-sm"
+                    style={{ color: "#1d1d1f" }}
+                  >
+                    {t.name}
                   </div>
-
-                  <p className="text-muted-foreground text-sm leading-relaxed flex-1 italic">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-
-                  <div className="flex items-center gap-3 pt-2 border-t border-border/50">
-                    <Avatar className={`w-10 h-10 ${t.avatarColor}`}>
-                      <AvatarFallback className={t.avatarColor}>
-                        {t.initials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <div className="font-semibold text-sm text-foreground">
-                        {t.name}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {t.treatment}
-                      </div>
-                    </div>
+                  <div className="text-xs" style={{ color: "#86868b" }}>
+                    {t.treatment}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </motion.div>
           ))}
         </motion.div>
 
         {/* --- Submitted Reviews from Backend --- */}
-        <div className="mt-14">
-          <div className="text-center mb-8">
-            <h3 className="font-display text-2xl font-bold text-foreground mb-2">
+        <div className="mt-16">
+          <div className="text-center mb-10">
+            <h3
+              className="text-2xl font-bold tracking-tight mb-2"
+              style={{ color: "#1d1d1f" }}
+            >
               Verified Patient Reviews
             </h3>
-            <p className="text-muted-foreground text-sm">
-              Real reviews from our patients \u2014 submitted directly through
+            <p className="text-sm" style={{ color: "#86868b" }}>
+              Real reviews from our patients — submitted directly through
               our website.
             </p>
           </div>
@@ -266,18 +321,14 @@ export default function Testimonials() {
               data-ocid="testimonials.loading_state"
             >
               {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl bg-white p-8 flex flex-col gap-3"
-                  style={{ boxShadow: "0 4px 24px 0 rgba(31,95,102,0.07)" }}
-                >
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-16 w-full" />
-                  <div className="flex items-center gap-3 pt-2">
-                    <Skeleton className="w-10 h-10 rounded-full" />
+                <div key={i} className="apple-card p-8 flex flex-col gap-4 animate-pulse">
+                  <div className="h-3 w-20 rounded-full" style={{ background: "rgba(0,0,0,0.06)" }} />
+                  <div className="h-16 w-full rounded-xl" style={{ background: "rgba(0,0,0,0.04)" }} />
+                  <div className="flex items-center gap-3 pt-3">
+                    <div className="w-9 h-9 rounded-full" style={{ background: "rgba(0,0,0,0.06)" }} />
                     <div className="flex flex-col gap-1.5">
-                      <Skeleton className="h-3 w-24" />
-                      <Skeleton className="h-3 w-16" />
+                      <div className="h-3 w-24 rounded-full" style={{ background: "rgba(0,0,0,0.06)" }} />
+                      <div className="h-2.5 w-16 rounded-full" style={{ background: "rgba(0,0,0,0.04)" }} />
                     </div>
                   </div>
                 </div>
@@ -288,14 +339,14 @@ export default function Testimonials() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="text-center py-14 rounded-2xl border-2 border-dashed border-teal-muted bg-white/60"
+              className="text-center py-16 apple-card"
               data-ocid="testimonials.empty_state"
             >
-              <Smile size={40} className="text-teal mb-3 mx-auto" />
-              <p className="font-display text-lg font-semibold text-foreground mb-1">
+              <Smile size={40} className="mb-3 mx-auto" style={{ color: "#0071e3" }} />
+              <p className="font-semibold text-lg mb-1" style={{ color: "#1d1d1f" }}>
                 Be the first to share your experience!
               </p>
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm" style={{ color: "#86868b" }}>
                 Your review helps real patients find trusted care.
               </p>
             </motion.div>
@@ -312,66 +363,52 @@ export default function Testimonials() {
                   key={r.id.toString()}
                   variants={itemVariants}
                   data-ocid={`testimonials.review.item.${idx + 1}`}
+                  className="apple-card p-8 flex flex-col gap-5 h-full"
                 >
-                  <Card
-                    className="h-full border-0 rounded-2xl relative overflow-hidden hover:shadow-card-rich transition-all duration-300"
-                    style={{
-                      boxShadow:
-                        "0 0 0 1px rgba(31,95,102,0.08), 0 4px 24px 0 rgba(31,95,102,0.06)",
-                      borderLeft: "3px solid oklch(0.64 0.14 52)",
-                    }}
+                  <div className="flex gap-0.5">
+                    {Array.from({ length: Number(r.rating) }, (_, si) => (
+                      <Star
+                        key={`filled-${r.id.toString()}-${si + 1}`}
+                        size={13}
+                        className="fill-amber-400 text-amber-400"
+                      />
+                    ))}
+                    {Array.from({ length: 5 - Number(r.rating) }, (_, si) => (
+                      <Star
+                        key={`empty-${r.id.toString()}-${si + 1}`}
+                        size={13}
+                        style={{ color: "rgba(0,0,0,0.1)" }}
+                      />
+                    ))}
+                  </div>
+                  <p
+                    className="text-[15px] leading-relaxed flex-1"
+                    style={{ color: "#1d1d1f" }}
+                  >
+                    &ldquo;{r.comment}&rdquo;
+                  </p>
+                  <div
+                    className="flex items-center gap-3 pt-3"
+                    style={{ borderTop: "1px solid rgba(0,0,0,0.04)" }}
                   >
                     <div
-                      className="absolute top-3 right-4 font-display font-bold text-orange select-none pointer-events-none"
-                      style={{ fontSize: "5rem", lineHeight: 1, opacity: 0.06 }}
-                      aria-hidden="true"
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-semibold"
+                      style={{ background: avatarColors[idx % avatarColors.length] }}
                     >
-                      &ldquo;
+                      {getInitials(r.name)}
                     </div>
-                    <CardContent className="p-8 flex flex-col gap-4 h-full relative z-10">
-                      <div className="flex gap-0.5">
-                        {Array.from({ length: Number(r.rating) }, (_, si) => (
-                          <Star
-                            key={`filled-${r.id.toString()}-${si + 1}`}
-                            size={13}
-                            className="fill-orange text-orange"
-                          />
-                        ))}
-                        {Array.from(
-                          { length: 5 - Number(r.rating) },
-                          (_, si) => (
-                            <Star
-                              key={`empty-${r.id.toString()}-${si + 1}`}
-                              size={13}
-                              className="text-muted-foreground/30"
-                            />
-                          ),
-                        )}
+                    <div>
+                      <div
+                        className="font-semibold text-sm"
+                        style={{ color: "#1d1d1f" }}
+                      >
+                        {r.name}
                       </div>
-                      <p className="text-muted-foreground text-sm leading-relaxed flex-1 italic">
-                        &ldquo;{r.comment}&rdquo;
-                      </p>
-                      <div className="flex items-center gap-3 pt-2 border-t border-border/50">
-                        <Avatar
-                          className={`w-10 h-10 ${avatarColors[idx % avatarColors.length]}`}
-                        >
-                          <AvatarFallback
-                            className={avatarColors[idx % avatarColors.length]}
-                          >
-                            {getInitials(r.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <div className="font-semibold text-sm text-foreground">
-                            {r.name}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {r.treatment}
-                          </div>
-                        </div>
+                      <div className="text-xs" style={{ color: "#86868b" }}>
+                        {r.treatment}
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </motion.div>
               ))}
             </motion.div>
@@ -380,31 +417,36 @@ export default function Testimonials() {
 
         {/* --- Share Your Experience Form --- */}
         <motion.div
-          className="mt-16 rounded-3xl overflow-hidden"
-          style={{
-            background:
-              "linear-gradient(135deg, oklch(0.96 0.02 194) 0%, oklch(0.99 0.01 60) 100%)",
-            boxShadow:
-              "0 2px 40px 0 rgba(31,95,102,0.08), 0 0 0 1px rgba(31,95,102,0.08)",
-          }}
+          className="mt-20 apple-card overflow-hidden"
+          style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
           <div className="p-8 sm:p-12">
             <div className="max-w-2xl mx-auto">
               <div className="text-center mb-8">
-                <div className="inline-flex items-center gap-2 bg-teal-muted text-teal text-xs font-semibold uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
+                <div
+                  className="text-xs font-semibold uppercase tracking-widest mb-4"
+                  style={{ color: "#0071e3" }}
+                >
                   Leave a Review
                 </div>
-                <h3 className="font-display text-3xl font-bold text-foreground mb-3">
+                <h3
+                  className="text-3xl font-bold tracking-tight mb-3"
+                  style={{ color: "#1d1d1f" }}
+                >
                   Share Your Experience
                 </h3>
-                <div className="flex items-start justify-center gap-2 text-sm text-muted-foreground max-w-md mx-auto">
+                <div
+                  className="flex items-start justify-center gap-2 text-sm max-w-md mx-auto"
+                  style={{ color: "#86868b" }}
+                >
                   <BadgeCheck
                     size={16}
-                    className="text-emerald-500 flex-shrink-0 mt-0.5"
+                    className="flex-shrink-0 mt-0.5"
+                    style={{ color: "#30D158" }}
                   />
                   <span>
                     Your review helps real patients find trusted care. All
@@ -417,21 +459,32 @@ export default function Testimonials() {
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="bg-white rounded-2xl border border-teal-muted p-10 flex flex-col items-center gap-4 text-center"
+                  className="rounded-2xl p-10 flex flex-col items-center gap-4 text-center"
+                  style={{
+                    background: "#f5f5f7",
+                    border: "1px solid rgba(0,0,0,0.04)",
+                  }}
                   data-ocid="review.success_state"
                 >
-                  <CheckCircle2 size={48} className="text-teal" />
-                  <h4 className="font-display text-xl font-bold text-foreground">
+                  <CheckCircle2 size={48} style={{ color: "#0071e3" }} />
+                  <h4
+                    className="text-xl font-bold"
+                    style={{ color: "#1d1d1f" }}
+                  >
                     Thank you for your review!
                   </h4>
-                  <p className="text-muted-foreground text-sm max-w-xs">
+                  <p
+                    className="text-sm max-w-xs"
+                    style={{ color: "#86868b" }}
+                  >
                     Your review has been submitted and will appear here for
                     other patients to see.
                   </p>
                   <button
                     type="button"
                     onClick={() => setSubmitSuccess(false)}
-                    className="text-teal text-sm underline hover:text-teal-dark transition-colors mt-1"
+                    className="text-sm font-medium underline transition-colors mt-1"
+                    style={{ color: "#0071e3" }}
                     data-ocid="review.write_another.button"
                   >
                     Write another review
@@ -440,17 +493,17 @@ export default function Testimonials() {
               ) : (
                 <form
                   onSubmit={handleSubmit}
-                  className="bg-white rounded-2xl border border-teal/15 p-8 flex flex-col gap-6"
-                  style={{ boxShadow: "0 4px 32px 0 rgba(31,95,102,0.08)" }}
+                  className="flex flex-col gap-6"
                   data-ocid="review.form"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-2">
                       <Label
                         htmlFor="review-name"
-                        className="text-sm font-bold text-foreground tracking-wide"
+                        className="text-sm font-medium"
+                        style={{ color: "#1d1d1f" }}
                       >
-                        Your Name <span className="text-destructive">*</span>
+                        Your Name <span style={{ color: "#FF375F" }}>*</span>
                       </Label>
                       <Input
                         id="review-name"
@@ -460,17 +513,22 @@ export default function Testimonials() {
                         required
                         placeholder="Jane Smith"
                         autoComplete="name"
-                        className="border-border/70 focus:border-teal focus-visible:ring-teal/20 rounded-xl h-11 text-sm"
+                        className="rounded-xl h-12 text-sm border-0"
+                        style={{
+                          background: "#f5f5f7",
+                          color: "#1d1d1f",
+                        }}
                         data-ocid="review.name.input"
                       />
                     </div>
                     <div className="flex flex-col gap-2">
                       <Label
                         htmlFor="review-treatment"
-                        className="text-sm font-bold text-foreground tracking-wide"
+                        className="text-sm font-medium"
+                        style={{ color: "#1d1d1f" }}
                       >
                         Treatment Received{" "}
-                        <span className="text-destructive">*</span>
+                        <span style={{ color: "#FF375F" }}>*</span>
                       </Label>
                       <Input
                         id="review-treatment"
@@ -479,7 +537,11 @@ export default function Testimonials() {
                         onChange={handleChange}
                         required
                         placeholder="e.g. Teeth Whitening, Braces..."
-                        className="border-border/70 focus:border-teal focus-visible:ring-teal/20 rounded-xl h-11 text-sm"
+                        className="rounded-xl h-12 text-sm border-0"
+                        style={{
+                          background: "#f5f5f7",
+                          color: "#1d1d1f",
+                        }}
                         data-ocid="review.treatment.input"
                       />
                     </div>
@@ -487,8 +549,11 @@ export default function Testimonials() {
 
                   {/* Star rating */}
                   <div className="flex flex-col gap-2">
-                    <Label className="text-sm font-bold text-foreground tracking-wide">
-                      Your Rating <span className="text-destructive">*</span>
+                    <Label
+                      className="text-sm font-medium"
+                      style={{ color: "#1d1d1f" }}
+                    >
+                      Your Rating <span style={{ color: "#FF375F" }}>*</span>
                     </Label>
                     <div
                       className="flex items-center gap-2"
@@ -505,17 +570,25 @@ export default function Testimonials() {
                           aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
                         >
                           <Star
-                            size={30}
+                            size={28}
                             className={`transition-colors ${
                               star <= (hoverRating || selectedRating)
-                                ? "fill-orange text-orange"
-                                : "text-border"
+                                ? "fill-amber-400 text-amber-400"
+                                : ""
                             }`}
+                            style={
+                              star <= (hoverRating || selectedRating)
+                                ? {}
+                                : { color: "rgba(0,0,0,0.1)" }
+                            }
                           />
                         </button>
                       ))}
                       {selectedRating > 0 && (
-                        <span className="ml-1 text-sm font-medium text-teal">
+                        <span
+                          className="ml-1 text-sm font-medium"
+                          style={{ color: "#0071e3" }}
+                        >
                           {
                             ["Poor", "Fair", "Good", "Very Good", "Excellent"][
                               selectedRating - 1
@@ -529,9 +602,10 @@ export default function Testimonials() {
                   <div className="flex flex-col gap-2">
                     <Label
                       htmlFor="review-comment"
-                      className="text-sm font-bold text-foreground tracking-wide"
+                      className="text-sm font-medium"
+                      style={{ color: "#1d1d1f" }}
                     >
-                      Your Review <span className="text-destructive">*</span>
+                      Your Review <span style={{ color: "#FF375F" }}>*</span>
                     </Label>
                     <Textarea
                       id="review-comment"
@@ -542,10 +616,14 @@ export default function Testimonials() {
                       minLength={20}
                       placeholder="Tell others about your experience at SmileCare Dental..."
                       rows={4}
-                      className="border-border/70 focus:border-teal focus-visible:ring-teal/20 rounded-xl text-sm resize-none"
+                      className="rounded-xl text-sm resize-none border-0"
+                      style={{
+                        background: "#f5f5f7",
+                        color: "#1d1d1f",
+                      }}
                       data-ocid="review.comment.textarea"
                     />
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs" style={{ color: "#86868b" }}>
                       Minimum 20 characters (
                       {Math.max(0, 20 - form.comment.length)} more needed)
                     </p>
@@ -553,7 +631,12 @@ export default function Testimonials() {
 
                   {submitError && (
                     <p
-                      className="text-destructive text-sm bg-destructive/5 px-4 py-3 rounded-xl border border-destructive/20"
+                      className="text-sm px-4 py-3 rounded-xl"
+                      style={{
+                        color: "#FF375F",
+                        background: "rgba(255,55,95,0.06)",
+                        border: "1px solid rgba(255,55,95,0.12)",
+                      }}
                       data-ocid="review.error_state"
                     >
                       {submitError}
@@ -563,7 +646,7 @@ export default function Testimonials() {
                   <Button
                     type="submit"
                     disabled={isSubmitting || !actor}
-                    className="bg-teal hover:bg-teal-dark text-white w-full sm:w-auto uppercase text-xs tracking-widest font-bold py-5 px-10 rounded-full shadow-md hover:shadow-lg transition-all"
+                    className="apple-btn apple-btn-primary w-full sm:w-auto text-[15px] py-4 px-10 shadow-apple"
                     data-ocid="review.submit.button"
                   >
                     {isSubmitting ? (

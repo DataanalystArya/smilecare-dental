@@ -24,23 +24,34 @@ export default function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 bg-white transition-shadow duration-300 ${
-        isScrolled ? "shadow-md" : "shadow-sm"
-      }`}
+      className="sticky top-0 z-50 transition-all duration-300"
+      style={{
+        background: isScrolled
+          ? "rgba(255,255,255,0.72)"
+          : "rgba(255,255,255,0.95)",
+        backdropFilter: isScrolled ? "blur(20px) saturate(180%)" : "none",
+        WebkitBackdropFilter: isScrolled ? "blur(20px) saturate(180%)" : "none",
+        borderBottom: isScrolled
+          ? "1px solid rgba(0,0,0,0.06)"
+          : "1px solid transparent",
+      }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
         {/* Logo */}
         <Link
           to="/"
-          className="flex items-center gap-2 group"
+          className="flex items-center gap-2.5 group"
           data-ocid="header.logo.link"
         >
-          <div className="w-9 h-9 bg-teal rounded-full flex items-center justify-center">
+          <div
+            className="w-8 h-8 rounded-xl flex items-center justify-center"
+            style={{ background: "#0071e3" }}
+          >
             <svg
               viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="w-5 h-5"
+              className="w-4 h-4"
               role="img"
               aria-label="SmileCare tooth logo"
             >
@@ -50,28 +61,32 @@ export default function Header() {
               />
             </svg>
           </div>
-          <div>
-            <div className="font-display font-bold text-lg leading-none text-teal">
-              SmileCare
-            </div>
-            <div className="font-sans text-xs text-muted-foreground tracking-wider uppercase">
-              Dental
-            </div>
-          </div>
+          <span
+            className="font-semibold text-lg tracking-tight"
+            style={{ color: "#1d1d1f" }}
+          >
+            SmileCare
+          </span>
         </Link>
 
         {/* Desktop Nav */}
         <nav
-          className="hidden md:flex items-center gap-6"
+          className="hidden md:flex items-center gap-7"
           aria-label="Main navigation"
         >
           {navLinks.map((link) => (
             <Link
               key={link.to}
               to={link.to}
-              className="font-sans text-sm font-medium transition-colors"
-              activeProps={{ className: "text-teal font-semibold" }}
-              inactiveProps={{ className: "text-foreground hover:text-teal" }}
+              className="text-[13px] font-medium transition-colors"
+              activeProps={{
+                className: "text-[13px] font-medium",
+                style: { color: "#0071e3" },
+              }}
+              inactiveProps={{
+                className: "text-[13px] font-medium",
+                style: { color: "#1d1d1f" },
+              }}
               data-ocid={`header.nav.${link.label.toLowerCase()}.link`}
             >
               {link.label}
@@ -83,7 +98,7 @@ export default function Header() {
         <div className="hidden md:flex items-center">
           <Link
             to="/appointments"
-            className="bg-orange hover:bg-orange-dark text-white uppercase text-xs tracking-widest font-semibold px-5 py-2.5 rounded transition-colors"
+            className="apple-btn apple-btn-primary text-[13px] px-5 py-2"
             data-ocid="header.book_appointment.button"
           >
             Book Appointment
@@ -93,27 +108,35 @@ export default function Header() {
         {/* Mobile menu toggle */}
         <button
           type="button"
-          className="md:hidden p-2 rounded-md text-foreground hover:bg-muted transition-colors"
+          className="md:hidden p-2 rounded-xl transition-colors"
+          style={{ color: "#1d1d1f" }}
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle menu"
           data-ocid="header.mobile_menu.toggle"
         >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
 
       {/* Mobile Nav */}
       {mobileOpen && (
-        <div className="md:hidden bg-white border-t border-border px-4 pb-4">
-          <nav className="flex flex-col gap-2 pt-3">
+        <div
+          className="md:hidden px-6 pb-6 pt-2"
+          style={{
+            background: "rgba(255,255,255,0.96)",
+            backdropFilter: "blur(20px)",
+            borderTop: "1px solid rgba(0,0,0,0.04)",
+          }}
+        >
+          <nav className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
                 onClick={() => setMobileOpen(false)}
-                className="font-sans text-sm font-medium py-2 border-b border-border last:border-0 transition-colors"
-                activeProps={{ className: "text-teal font-semibold" }}
-                inactiveProps={{ className: "text-foreground hover:text-teal" }}
+                className="text-[15px] font-medium py-3 transition-colors"
+                activeProps={{ style: { color: "#0071e3" } }}
+                inactiveProps={{ style: { color: "#1d1d1f" } }}
                 data-ocid={`header.mobile.${link.label.toLowerCase()}.link`}
               >
                 {link.label}
@@ -122,7 +145,7 @@ export default function Header() {
             <Link
               to="/appointments"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center bg-orange hover:bg-orange-dark text-white uppercase text-xs tracking-widest font-semibold px-4 py-2.5 rounded-md transition-colors"
+              className="apple-btn apple-btn-primary mt-3 text-[15px]"
               data-ocid="header.mobile.book_appointment.button"
             >
               Book Appointment

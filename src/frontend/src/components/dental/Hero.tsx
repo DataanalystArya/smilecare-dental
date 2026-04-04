@@ -1,200 +1,199 @@
-import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { ArrowRight, Shield, Clock, Star } from "lucide-react";
+import { useRef } from "react";
 
 export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const scale = useTransform(scrollYProgress, [0, 0.5], [1, 0.95]);
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
+
   return (
     <section
+      ref={sectionRef}
       id="home"
-      className="relative min-h-[72vh] flex items-center overflow-hidden"
-      style={{
-        background:
-          "linear-gradient(135deg, oklch(0.43 0.07 194) 0%, oklch(0.56 0.08 205) 55%, oklch(0.72 0.06 215) 100%)",
-      }}
+      className="relative min-h-screen flex items-center overflow-hidden"
+      style={{ background: "#000000" }}
     >
-      {/* Subtle dot pattern */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-        }}
-      />
+      {/* Parallax Background Image */}
+      <motion.div
+        className="absolute inset-0 z-0"
+        style={{ y: bgY }}
+      >
+        <div
+          className="absolute inset-0 w-full h-[130%]"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=2000&auto=format&fit=crop')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        />
+        {/* Dark overlay for text contrast */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.7) 100%)",
+          }}
+        />
+      </motion.div>
 
-      {/* Radial glow behind heading */}
+      {/* Soft ambient glow */}
       <div
-        className="absolute pointer-events-none"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] pointer-events-none z-[1]"
         style={{
-          left: "0",
-          top: "10%",
-          width: "55%",
-          height: "80%",
           background:
-            "radial-gradient(ellipse at 30% 40%, oklch(0.75 0.08 194 / 0.22) 0%, transparent 65%)",
-          zIndex: 1,
+            "radial-gradient(ellipse at center, rgba(0,113,227,0.08) 0%, transparent 70%)",
         }}
         aria-hidden="true"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-0 items-center py-16 lg:py-0 relative z-10">
-        {/* Left: Text */}
-        <div className="flex flex-col gap-6 py-8 lg:py-20 lg:pr-10">
+      <motion.div
+        className="max-w-6xl mx-auto px-6 w-full relative z-10 pt-32 pb-20"
+        style={{ y: textY, opacity, scale }}
+      >
+        {/* Centered Content */}
+        <div className="text-center max-w-4xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 1, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
-            <div className="inline-flex items-center gap-2 bg-white/15 text-white text-xs font-semibold uppercase tracking-widest px-3 py-1.5 rounded-full mb-5 border border-white/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" />
-              Trusted Family Dentistry
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white/90 text-xs font-semibold tracking-wide px-4 py-2 rounded-full mb-8 border border-white/10">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block animate-pulse" />
+              Now Accepting New Patients
             </div>
-            <h1 className="font-display text-5xl sm:text-6xl xl:text-7xl font-bold text-white leading-tight">
-              Your Smile Is{" "}
-              <span className="relative inline-block">
-                <span className="italic">Our Priority</span>
-                {/* Wavy SVG underline */}
-                <svg
-                  viewBox="0 0 200 12"
-                  preserveAspectRatio="none"
-                  className="absolute -bottom-1 left-0 w-full"
-                  style={{ height: "10px" }}
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M0,6 C25,0 50,12 75,6 C100,0 125,12 150,6 C175,0 190,9 200,6"
-                    fill="none"
-                    stroke="oklch(0.64 0.14 52)"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                </svg>
+
+            <h1
+              className="text-5xl sm:text-7xl lg:text-[88px] font-bold leading-[1.02] tracking-tight mb-6 text-white"
+            >
+              Dentistry.
+              <br />
+              <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
+                Redefined.
               </span>
             </h1>
           </motion.div>
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
-            className="text-white/80 text-lg leading-relaxed max-w-lg"
+            transition={{
+              duration: 0.9,
+              delay: 0.2,
+              ease: [0.25, 0.46, 0.45, 0.94],
+            }}
+            className="text-xl lg:text-2xl leading-relaxed max-w-2xl mx-auto mb-12 text-white/60"
           >
-            Professional dental care for the whole family. We combine
-            cutting-edge technology with a gentle, compassionate approach so
-            every visit feels comfortable and stress-free.
+            Experience world-class dental care with cutting-edge technology and
+            a patient-first approach. Your smile deserves nothing less.
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
-            className="flex flex-col sm:flex-row gap-3"
+            transition={{
+              duration: 0.7,
+              delay: 0.4,
+              ease: [0.25, 0.46, 0.45, 0.94],
+            }}
+            className="flex flex-col sm:flex-row gap-4 justify-center mb-20"
           >
-            <Button
-              asChild
-              className="bg-orange hover:bg-orange-dark text-white uppercase text-xs tracking-widest font-semibold px-7 py-5 shadow-lg"
-              style={{ background: "oklch(0.64 0.14 52)" }}
+            <Link
+              to="/appointments"
+              className="inline-flex items-center justify-center font-medium text-base rounded-full px-8 py-4 bg-white text-black hover:bg-white/90 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
               data-ocid="hero.schedule_visit.button"
             >
-              <Link to="/appointments">Schedule a Visit</Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="border-white/40 text-white bg-white/10 hover:bg-white/20 hover:text-white uppercase text-xs tracking-widest font-semibold px-7 py-5 backdrop-blur-sm"
+              Book Appointment
+              <ArrowRight size={16} className="ml-2" />
+            </Link>
+            <Link
+              to="/services"
+              className="inline-flex items-center justify-center font-medium text-base rounded-full px-8 py-4 bg-white/10 backdrop-blur-sm text-white border border-white/15 hover:bg-white/20 transition-all duration-200"
               data-ocid="hero.explore_services.button"
             >
-              <Link to="/services">Explore Services</Link>
-            </Button>
+              Explore Services
+            </Link>
           </motion.div>
 
-          {/* Stat pill badges */}
+          {/* Feature Cards Row */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="flex flex-wrap items-center gap-3 pt-2"
+            transition={{
+              duration: 0.8,
+              delay: 0.6,
+              ease: [0.25, 0.46, 0.45, 0.94],
+            }}
+            className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto"
           >
             {[
-              { value: "2,500+", label: "Happy Patients" },
-              { value: "15+", label: "Years Experience" },
-              { value: "4.9\u2605", label: "Patient Rating" },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="inline-flex items-center gap-2.5 bg-white/15 border border-white/20 backdrop-blur-sm rounded-full px-4 py-2"
+              {
+                icon: Shield,
+                title: "2,500+",
+                subtitle: "Happy Patients",
+              },
+              {
+                icon: Clock,
+                title: "15+",
+                subtitle: "Years Experience",
+              },
+              {
+                icon: Star,
+                title: "4.9★",
+                subtitle: "Patient Rating",
+              },
+            ].map((item, i) => (
+              <motion.div
+                key={item.subtitle}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.5,
+                  delay: 0.7 + i * 0.1,
+                }}
+                className="backdrop-blur-xl bg-white/8 border border-white/10 rounded-2xl px-6 py-5 flex items-center gap-4 hover:bg-white/12 transition-colors duration-300"
               >
-                <span className="font-display font-bold text-white text-base">
-                  {stat.value}
-                </span>
-                <span className="text-white/70 text-xs">{stat.label}</span>
-              </div>
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/10 flex-shrink-0">
+                  <item.icon size={18} className="text-white/70" />
+                </div>
+                <div className="text-left">
+                  <div className="font-bold text-lg leading-none text-white">
+                    {item.title}
+                  </div>
+                  <div className="text-xs font-medium mt-0.5 text-white/50">
+                    {item.subtitle}
+                  </div>
+                </div>
+              </motion.div>
             ))}
           </motion.div>
         </div>
+      </motion.div>
 
-        {/* Right: Image */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="relative hidden lg:block h-[70vh] min-h-[440px]"
-        >
-          <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-[0_20px_80px_rgba(0,0,0,0.25)]">
-            <img
-              src="/assets/generated/hero-dentist.dim_900x600.jpg"
-              alt="Modern dental clinic interior"
-              className="w-full h-full object-cover"
-            />
-            {/* Overlay gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-teal/20 to-transparent" />
-          </div>
-          {/* Floating badge */}
-          <div className="absolute -left-8 top-1/3 bg-white rounded-2xl shadow-[0_8px_40px_rgba(31,95,102,0.18)] px-4 py-3 flex items-center gap-3">
-            <div className="w-10 h-10 bg-teal-muted rounded-full flex items-center justify-center">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="w-5 h-5 text-teal"
-                role="img"
-                aria-label="Verified certification badge"
-              >
-                <path
-                  d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <div>
-              <div className="font-semibold text-sm text-foreground">
-                Certified Dentists
-              </div>
-              <div className="text-xs text-muted-foreground">
-                ADA Accredited Practice
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Curved bottom edge */}
-      <div className="absolute bottom-0 left-0 right-0 z-10 overflow-hidden leading-none">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1440 56"
-          preserveAspectRatio="none"
-          className="block w-full h-14"
-          aria-hidden="true"
-        >
-          <path
-            d="M0,56 L0,28 Q360,0 720,28 Q1080,56 1440,28 L1440,56 Z"
-            fill="oklch(0.97 0.007 214)"
+      {/* Scroll indicator */}
+      <motion.div
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
+        animate={{ y: [0, 8, 0] }}
+        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <div className="w-6 h-10 rounded-full border-2 border-white/20 flex justify-center pt-2">
+          <motion.div
+            className="w-1.5 h-1.5 rounded-full bg-white/50"
+            animate={{ y: [0, 12, 0], opacity: [1, 0, 1] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           />
-        </svg>
-      </div>
+        </div>
+      </motion.div>
     </section>
   );
 }

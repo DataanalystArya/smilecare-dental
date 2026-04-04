@@ -1,7 +1,7 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Smile, Sparkles, Star } from "lucide-react";
-import { type Variants, motion } from "motion/react";
+import { type Variants, motion, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
 
 const ToothIcon = () => (
   <svg
@@ -21,40 +21,36 @@ const services = [
     icon: Star,
     title: "Teeth Whitening",
     description:
-      "Achieve a brilliantly bright smile with our professional-grade whitening treatments. Safe, effective, and long-lasting results in as little as one session.",
-    iconBg: "bg-amber-50",
-    iconColor: "text-amber-600",
-    hoverAccent: "oklch(0.78 0.14 70)",
+      "Achieve a brilliantly bright smile with our professional-grade whitening treatments. Safe, effective, and long-lasting results.",
+    color: "#FF9F0A",
+    image: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?q=80&w=1200&auto=format&fit=crop",
   },
   {
     id: 2,
     icon: ToothIcon,
     title: "Dental Implants",
     description:
-      "Replace missing teeth with natural-looking, durable implants. Our state-of-the-art implant procedures restore function and confidence permanently.",
-    iconBg: "bg-teal-muted",
-    iconColor: "text-teal",
-    hoverAccent: "oklch(0.43 0.07 194)",
+      "Replace missing teeth with natural-looking, durable implants. State-of-the-art procedures that restore function and confidence.",
+    color: "#0071e3",
+    image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=1200&auto=format&fit=crop",
   },
   {
     id: 3,
     icon: Sparkles,
     title: "Routine Cleanings",
     description:
-      "Preventive care is the foundation of great oral health. Our thorough cleanings and checkups catch issues early and keep your smile healthy year-round.",
-    iconBg: "bg-sky-50",
-    iconColor: "text-sky-600",
-    hoverAccent: "oklch(0.60 0.12 230)",
+      "Preventive care is the foundation of great oral health. Thorough cleanings and checkups to keep your smile healthy.",
+    color: "#30D158",
+    image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=1200&auto=format&fit=crop",
   },
   {
     id: 4,
     icon: Smile,
     title: "Braces & Invisalign",
     description:
-      "Straighten your teeth discreetly with Invisalign clear aligners or traditional braces. Custom treatment plans for teens and adults.",
-    iconBg: "bg-violet-50",
-    iconColor: "text-violet-600",
-    hoverAccent: "oklch(0.55 0.18 290)",
+      "Straighten your teeth discreetly with Invisalign clear aligners or traditional braces. Custom plans for teens and adults.",
+    color: "#AF52DE",
+    image: "https://images.unsplash.com/photo-1516062423079-7ca13cdc7f5a?q=80&w=1200&auto=format&fit=crop",
   },
 ];
 
@@ -62,114 +58,145 @@ const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.12 },
+    transition: {
+      staggerChildren: 0.15,
+      delayChildren: 0.2,
+    },
   },
 };
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
+const cardVariants: Variants = {
+  hidden: { opacity: 0, y: 30, scale: 0.95 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5 },
+    scale: 1,
+    transition: {
+      duration: 0.8,
+      ease: [0.25, 0.46, 0.45, 0.94],
+    },
   },
 };
 
 export default function Services() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], ["4%", "-4%"]);
+
   return (
-    <section
-      id="services"
-      className="py-20"
-      style={{
-        backgroundColor: "oklch(0.985 0.005 60)",
-        backgroundImage:
-          "radial-gradient(circle, oklch(0.75 0.02 194 / 0.18) 1.5px, transparent 1.5px)",
-        backgroundSize: "24px 24px",
-      }}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 bg-teal-muted text-teal text-xs font-semibold uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
+    <section ref={sectionRef} id="services" className="py-28 relative overflow-hidden" style={{ background: "#f5f5f7" }}>
+      <div className="max-w-6xl mx-auto px-6">
+        <motion.div
+          className="text-center mb-20"
+          initial={{ opacity: 0, scale: 0.9 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
+        >
+          <div
+            className="text-xs font-semibold uppercase tracking-widest mb-4 inline-flex items-center gap-2"
+            style={{ color: "#0071e3" }}
+          >
+            <span className="w-8 h-[1px] bg-[#0071e3]" />
             What We Offer
+            <span className="w-8 h-[1px] bg-[#0071e3]" />
           </div>
-          <h2 className="font-display text-4xl font-bold text-foreground mb-4">
+          <h2
+            className="text-4xl lg:text-5xl font-bold tracking-tight mb-4"
+            style={{ color: "#1d1d1f" }}
+          >
             Our Primary Services
           </h2>
-          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Comprehensive dental care tailored to you. From preventive
-            treatments to full cosmetic transformations.
+          <p
+            className="text-lg max-w-2xl mx-auto opacity-70"
+            style={{ color: "#1d1d1f" }}
+          >
+            Comprehensive dental care tailored to your specific needs. From 
+            preventive maintenance to full cosmetic transformations.
           </p>
-        </div>
+        </motion.div>
 
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.1 }}
+          className="grid grid-cols-1 sm:grid-cols-2 gap-8"
+          style={{ y }}
         >
           {services.map((service) => {
             const Icon = service.icon;
             return (
               <motion.div
                 key={service.id}
-                variants={itemVariants}
+                variants={cardVariants}
                 data-ocid={`services.item.${service.id}`}
+                className="group relative rounded-3xl overflow-hidden bg-white border border-black/[0.04] transition-all duration-500 hover:shadow-apple-2xl hover:border-blue-500/10"
               >
-                <Card
-                  className="h-full border border-border/60 rounded-2xl transition-all duration-300 group cursor-default bg-white overflow-hidden"
-                  style={{
-                    boxShadow: "0 4px 24px 0 rgba(31,95,102,0.07)",
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.boxShadow =
-                      `0 12px 40px rgba(31,95,102,0.14), 0 0 0 2px ${service.hoverAccent}30`;
-                    (e.currentTarget as HTMLDivElement).style.transform =
-                      "translateY(-3px)";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.boxShadow =
-                      "0 4px 24px 0 rgba(31,95,102,0.07)";
-                    (e.currentTarget as HTMLDivElement).style.transform =
-                      "translateY(0)";
-                  }}
+                {/* Image with zoom on hover */}
+                <div 
+                  className="h-56 overflow-hidden relative"
+                  style={{ background: service.color + "10" }}
                 >
-                  {/* Top accent bar that reveals on hover */}
-                  <div
-                    className="h-1 w-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    style={{ background: service.hoverAccent }}
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      e.currentTarget.parentElement!.style.background = `linear-gradient(135deg, ${service.color}20, ${service.color}40)`;
+                    }}
                   />
-                  <CardContent className="p-6 flex flex-col gap-4 h-full">
-                    <motion.div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center ${service.iconBg} ${service.iconColor}`}
-                      whileHover={{ rotate: 6, scale: 1.05 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 300,
-                        damping: 15,
-                      }}
-                    >
-                      <Icon />
-                    </motion.div>
-                    <div>
-                      <h3 className="font-display font-bold text-lg text-foreground mb-2">
-                        {service.title}
-                      </h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        {service.description}
-                      </p>
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent"
+                  />
+                </div>
+
+                <div className="p-8 pt-0 relative">
+                  <motion.div
+                    initial={{ scale: 0, rotate: -20 }}
+                    whileInView={{ scale: 1, rotate: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ 
+                      type: "spring", 
+                      stiffness: 260, 
+                      damping: 20, 
+                      delay: 0.4 + service.id * 0.1 
+                    }}
+                    className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 -mt-7 relative z-10 border-4 border-white shadow-apple-md"
+                    style={{
+                      background: service.color,
+                    }}
+                  >
+                    <div className="text-white">
+                      <Icon size={24} />
                     </div>
-                    <div className="mt-auto pt-2">
-                      <Link
-                        to="/appointments"
-                        className="inline-flex items-center gap-1 text-teal text-sm font-bold hover:gap-2.5 transition-all group-hover:text-teal-dark"
-                        data-ocid={`services.learn_more.${service.id}.link`}
-                      >
-                        Book Now <ArrowRight size={14} />
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
+                  </motion.div>
+                  <h3
+                    className="font-bold text-2xl mb-3"
+                    style={{ color: "#1d1d1f" }}
+                  >
+                    {service.title}
+                  </h3>
+                  <p
+                    className="text-base leading-relaxed mb-6 opacity-60"
+                    style={{ color: "#1d1d1f" }}
+                  >
+                    {service.description}
+                  </p>
+                  <Link
+                    to="/appointments"
+                    className="inline-flex items-center gap-2 text-sm font-semibold transition-all group-hover:gap-3 px-0 py-2 rounded-full"
+                    style={{ color: "#0071e3" }}
+                    data-ocid={`services.learn_more.${service.id}.link`}
+                  >
+                    Book Consultation <ArrowRight size={16} />
+                  </Link>
+                </div>
               </motion.div>
             );
           })}
