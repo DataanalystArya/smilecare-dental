@@ -1,0 +1,19 @@
+[build]
+  # The directory to change to before starting a build.
+  # This is the directory where pnpm run build will be executed.
+  base = "src/frontend"
+
+  # The command that Netlify will run to build your site.
+  command = "pnpm run build"
+
+  # The directory that contains the deploy-ready HTML files and assets.
+  # This is relative to the base directory.
+  publish = "dist"
+
+# Standard redirect rule for Single Page Applications (SPAs).
+# This ensures that all routes (like /about, /services) are handled
+# by the internal React router in index.html instead of showing a Netlify 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
